@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agenda Viatura - URE Araçatuba</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1e293b; --secondary: #334155; --accent: #2563eb; --accent-hover: #1d4ed8; --success: #10b981; --danger: #ef4444; --warning: #f59e0b; --bg-body: #f1f5f9; --card-bg: #ffffff; --spin-color: #0ea5e9; --onix-color: #8b5cf6; --text-main: #0f172a; --text-muted: #64748b; --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1); --radius: 12px; --border: #e2e8f0; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); margin: 0; padding: 20px; color: var(--text-main); }
+        .container { max-width: 1400px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; }
+        header h2 { font-weight: 800; color: var(--primary); margin: 0; font-size: 28px; text-transform: uppercase; }
+        header h3 { color: var(--accent); font-size: 12px; letter-spacing: 2px; margin-top: 5px; }
+        .dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: var(--card-bg); padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow-md); border-left: 5px solid var(--accent); }
+        .stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+        .stat-value { font-size: 24px; font-weight: 800; display: block; }
+        .card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 25px; margin-bottom: 30px; border: 1px solid var(--border); }
+        .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group-full { grid-column: 1 / -1; }
+        label { font-size: 11px; font-weight: 700; margin-bottom: 6px; color: var(--secondary); text-transform: uppercase; }
+        input, select { padding: 10px; border: 2px solid var(--border); border-radius: 8px; font-size: 14px; }
+        .btn-primary { background: var(--accent); color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-weight: 700; margin-top: 10px; transition: 0.2s; }
+        .btn-primary:hover { background: var(--accent-hover); }
+        .filter-section { background: #1e293b; padding: 15px; border-radius: var(--radius) var(--radius) 0 0; display: flex; justify-content: center; gap: 10px; }
+        .table-container { background: var(--card-bg); border-radius: 0 0 var(--radius) var(--radius); box-shadow: var(--shadow-md); overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 1100px; table-layout: auto; }
+        th { background: #f8fafc; padding: 12px; text-align: left; font-size: 10px; color: var(--text-muted); text-transform: uppercase; border-bottom: 2px solid var(--border); }
+        td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.4; vertical-align: middle; }
+        /* AJUSTE PARA NÃO CORTAR TEXTO */
+        .col-longa { min-width: 150px; max-width: 300px; word-wrap: break-word; white-space: normal; }
+        .badge { font-weight: 700; padding: 4px 8px; border-radius: 4px; font-size: 10px; white-space: nowrap; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h2>AGENDA VIATURA</h2>
+        <h3>URE Araçatuba</h3>
+    </header>
+
+    <div class="dashboard">
+        <div class="stat-card">
+            <span class="stat-label">Total de Viagens (Filtro)</span>
+            <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--spin-color)">
+            <span class="stat-label">Viagens SPIN</span>
+            <span class="stat-value" id="statSpin">0</span>
+        </div>
+        <div class="stat-card" style="border-left-color: var(--onix-color)">
+            <span class="stat-label">Viagens ONIX</span>
+            <span class="stat-value" id="statOnix">0</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="form-grid">
+            <div class="form-group"><label>📅 Saída</label><input type="date" id="dSaida"></div>
+            <div class="form-group"><label>🕒 Hora</label><input type="time" id="hSaida"></div>
+            <div class="form-group"><label>📅 Retorno</label><input type="date" id="dChegada"></div>
+            <div class="form-group"><label>🕒 Hora</label><input type="time" id="hChegada"></div>
+            <div class="form-group"><label>🚗 Viatura</label><select id="viatura"><option value="SPIN">SPIN</option><option value="ONIX">ONIX</option></select></div>
+            <div class="form-group"><label>👤 Condutor</label><input type="text" id="condutor"></div>
+            <div class="form-group"><label>👥 Passageiro</label><input type="text" id="passageiro"></div>
+            <div class="form-group"><label>🏢 Seção</label><input type="text" id="secao"></div>
+            <div class="form-group form-group-full"><label>📍 Destino</label><input type="text" id="destino" placeholder="Digite os destinos (Ex: Birigui, Escola tal...)"></div>
+            <div class="form-group-full" style="text-align: right;"><button class="btn-primary" onclick="adicionarAgendamento()">Salvar Agendamento</button></div>
+        </div>
+    </div>
+
+    <div class="filter-section">
+        <select id="filtroMes" onchange="renderizarTabela()">
+            <option value="01">Janeiro</option><option value="02">Fevereiro</option><option value="03">Março</option>
+            <option value="04">Abril</option><option value="05">Maio</option><option value="06">Junho</option>
+            <option value="07">Julho</option><option value="08">Agosto</option><option value="09">Setembro</option>
+            <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+        <select id="filtroAno" onchange="renderizarTabela()">
+            <option value="2025">2025</option><option value="2026">2026</option>
+        </select>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead><tr><th>Saída</th><th>Hora</th><th>Retorno</th><th>Hora</th><th class="col-longa">Destino</th><th>Viatura</th><th class="col-longa">Condutor</th><th>Passageiro</th><th>Seção</th><th>Status</th></tr></thead>
+            <tbody id="corpoTabela"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const URL_DATABASE = "https://script.google.com/macros/s/AKfycbxH3qt5S7GvxAcgGbP3qfe-iHXWyw7_oIZWeDWf5lnJKRG9DSnpB_eiDWiUGvKlvhrz/exec";
+
+    async function adicionarAgendamento() {
+        const btn = document.querySelector('.btn-primary');
+        const fields = {
+            dSaida: document.getElementById('dSaida').value,
+            hSaida: document.getElementById('hSaida').value,
+            dChegada: document.getElementById('dChegada').value,
+            hChegada: document.getElementById('hChegada').value,
+            viatura: document.getElementById('viatura').value,
+            condutor: document.getElementById('condutor').value,
+            passageiro: document.getElementById('passageiro').value,
+            secao: document.getElementById('secao').value,
+            destino: document.getElementById('destino').value
+        };
+
+        if(!fields.dSaida || !fields.condutor) return alert("Preencha data e condutor!");
+        
+        btn.innerText = "Salvando...";
+        btn.disabled = true;
+
+        try {
+            await fetch(URL_DATABASE, { method: 'POST', body: JSON.stringify(fields) });
+            alert("Agendamento salvo!");
+            document.getElementById('destino').value = "";
+            renderizarTabela();
+        } catch (e) { alert("Erro ao salvar."); }
+        finally { btn.innerText = "Salvar Agendamento"; btn.disabled = false; }
+    }
+
+    async function renderizarTabela() {
+        const corpo = document.getElementById('corpoTabela');
+        corpo.innerHTML = "<tr><td colspan='10' style='text-align:center'>Carregando dados da URE...</td></tr>";
+        
+        try {
+            const res = await fetch(URL_DATABASE);
+            const dados = await res.json();
+            
+            const mesSel = document.getElementById('filtroMes').value;
+            const anoSel = document.getElementById('filtroAno').value;
+
+            // Filtro de mês e ano
+            const filtrados = dados.filter(item => {
+                if(!item.dSaida) return false;
+                return item.dSaida.includes(`${anoSel}-${mesSel}`);
+            });
+
+            corpo.innerHTML = filtrados.length ? "" : "<tr><td colspan='10' style='text-align:center'>Nenhum registro encontrado.</td></tr>";
+            
+            filtrados.forEach(item => {
+                corpo.innerHTML += `<tr>
+                    <td style="white-space:nowrap">${item.dSaida ? item.dSaida.split('-').reverse().join('/') : '-'}</td>
+                    <td>${item.hSaida || '-'}</td>
+                    <td style="white-space:nowrap">${item.dChegada ? item.dChegada.split('-').reverse().join('/') : '-'}</td>
+                    <td>${item.hChegada || '-'}</td>
+                    <td class="col-longa"><b>${item.destino || '-'}</b></td>
+                    <td><span class="badge" style="background:#eff6ff; color:#2563eb">${item.viatura || '-'}</span></td>
+                    <td class="col-longa">${item.condutor || '-'}</td>
+                    <td>${item.passageiro || '-'}</td>
+                    <td>${item.secao || '-'}</td>
+                    <td><span class="badge" style="background:#dcfce7; color:#166534">SINCRONIZADO</span></td>
+                </tr>`;
+            });
+
+            document.getElementById('statTotal').innerText = filtrados.length;
+            document.getElementById('statSpin').innerText = filtrados.filter(i => i.viatura === 'SPIN').length;
+            document.getElementById('statOnix').innerText = filtrados.filter(i => i.viatura === 'ONIX').length;
+
+        } catch (e) { corpo.innerHTML = "<tr><td colspan='10' style='text-align:center'>Erro ao carregar. Verifique a planilha.</td></tr>"; }
+    }
+
+    window.onload = () => {
+        const hoje = new Date();
+        document.getElementById('filtroMes').value = String(hoje.getMonth() + 1).padStart(2, '0');
+        renderizarTabela();
+    };
+</script>
+</body>
+</html>
